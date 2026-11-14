@@ -44,3 +44,8 @@
 .qs-compat .res.yes{display:block;background:#dff5df}
 .qs-compat .res.no{display:block;background:#fde8e8}
 .qs-compat small{display:block;margin-top:12px;color:#6b6b5e}
+
+/* Email card: long address wraps instead of overflowing on small phones */
+.qs-mail .addr{overflow-wrap:anywhere}
+.qs-in>*{min-width:0}
+@media(max-width:560px){.qs-mail .addr{font-size:19px}.qs-mail{padding:20px}}

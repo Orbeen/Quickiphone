@@ -48,3 +48,9 @@
   .qi-plangrid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:560px){.qi-tiles,.qi-tiles--4{grid-template-columns:repeat(2,1fr)}.qi-plangrid{grid-template-columns:1fr}.qi-dhero{margin:0 12px}}
+
+/* Small phones: nothing may push past the page container */
+.qi-dhero-in>*{min-width:0}
+.qi-pick select{min-width:0;width:100%}
+@media(max-width:980px){.qi-dhero-in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.qi-seg button{padding:12px 6px;font-size:13px}.qi-dhero h1{overflow-wrap:anywhere}}

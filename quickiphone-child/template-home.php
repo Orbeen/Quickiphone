@@ -149,19 +149,6 @@ $dest = home_url( '/destinations/' );
 	</div>
 </section>
 
-<section class="qi-section">
-	<div class="qi-wrap qi-center">
-		<span class="qi-kicker">Trusted travel ecosystem</span>
-		<h2>Our partners at a glance.</h2>
-		<p class="qi-lead" style="margin-inline:auto">Built for travelers moving through the world’s busiest airports and airline networks.</p>
-		<div class="qi-partners" style="justify-content:center;margin-top:28px">
-			<?php foreach ( array( 'Emirates', 'Qatar Airways', 'British Airways', 'Lufthansa', 'Turkish Airlines', 'Singapore Airlines', 'Air France', 'Delta' ) as $p ) : ?>
-			<span><?php echo esc_html( $p ); ?></span>
-			<?php endforeach; ?>
-		</div>
-	</div>
-</section>
-
 <section class="qi-section qi-black">
 	<div class="qi-wrap">
 		<div class="qi-head">

@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
       a.href = pid ? D.cart + '?add-to-cart=' + pid : D.cart; c.appendChild(a);
       g.appendChild(c);
     });
+    if (window.qiPrices) window.qiPrices(g);
   }
   function render() {
     var reg = mode === 'regions';

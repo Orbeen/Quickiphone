@@ -37,7 +37,8 @@ add_filter( 'body_class', function ( $c ) {
 add_action( 'admin_post_nopriv_qi_support', 'qi_handle_support' );
 add_action( 'admin_post_qi_support', 'qi_handle_support' );
 function qi_handle_support() {
-	if ( ! isset( $_POST['qi_nonce'] ) || ! wp_verify_nonce( $_POST['qi_nonce'], 'qi_support' ) ) {
+	// No nonce: the Support page is cached, so a nonce would go stale. A hidden trap field stops basic bots.
+	if ( ! empty( $_POST['website'] ) ) {
 		wp_die( 'Invalid request.' );
 	}
 	$name    = sanitize_text_field( $_POST['name'] ?? '' );
@@ -46,11 +47,12 @@ function qi_handle_support() {
 	$order   = sanitize_text_field( $_POST['order'] ?? '' );
 	$subject = sanitize_text_field( $_POST['subject'] ?? '' );
 	$message = sanitize_textarea_field( $_POST['message'] ?? '' );
+	$ok = false;
 	if ( $name && is_email( $email ) && $message ) {
 		$body = "Name: $name\nEmail: $email\nTopic: $topic\nOrder: $order\n\n$message";
-		wp_mail( 'support@quickiphone.com', '[Ticket] ' . $subject, $body, array( 'Reply-To: ' . $email ) );
+		$ok = wp_mail( 'support@quickiphone.com', '[Ticket] ' . $subject, $body, array( 'Reply-To: ' . $email ) );
 	}
-	wp_safe_redirect( add_query_arg( 'sent', '1', wp_get_referer() ?: home_url( '/support/' ) ) );
+	wp_safe_redirect( add_query_arg( 'sent', $ok ? '1' : '0', wp_get_referer() ?: home_url( '/support/' ) ) );
 	exit;
 }
 
@@ -103,7 +105,7 @@ add_action( 'woocommerce_after_single_product', function () {
 add_action( 'admin_post_nopriv_qi_news', 'qi_handle_news' );
 add_action( 'admin_post_qi_news', 'qi_handle_news' );
 function qi_handle_news() {
-	$ok = isset( $_POST['qi_nonce'] ) && wp_verify_nonce( $_POST['qi_nonce'], 'qi_news' );
+	$ok = empty( $_POST['website'] ); // trap field instead of a nonce (cached pages)
 	$e  = sanitize_email( $_POST['email'] ?? '' );
 	if ( $ok && is_email( $e ) ) {
 		$list = get_option( 'qi_newsletter', array() );
@@ -121,3 +123,42 @@ function qi_handle_news() {
 add_filter( 'woocommerce_return_to_shop_redirect', function () {
 	return home_url( '/destinations/' );
 } );
+
+/* Favicon (brand symbol) on every page, including the login screen. */
+function qi_favicon() {
+	$u = get_stylesheet_directory_uri() . '/assets/';
+	echo '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $u . 'favicon-32.png' ) . '">' . "\n";
+	echo '<link rel="apple-touch-icon" href="' . esc_url( $u . 'favicon-180.png' ) . '">' . "\n";
+}
+add_action( 'wp_head', 'qi_favicon', 1 );
+add_action( 'login_head', 'qi_favicon' );
+add_filter( 'get_site_icon_url', '__return_false' );
+
+/* Buying a plan goes straight to checkout; the cart is still reachable from the header icon. */
+add_filter( 'woocommerce_add_to_cart_redirect', function ( $url ) {
+	return function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : $url;
+} );
+
+/* Home page title is just "Quickiphone" (no tagline, no trailing separator). */
+add_filter( 'document_title_parts', function ( $t ) {
+	unset( $t['tagline'] );
+	return $t;
+} );
+add_filter( 'pre_get_document_title', function ( $t ) {
+	return is_front_page() ? get_bloginfo( 'name' ) : $t;
+}, 99 );
+
+/* Dual currency: shoppers can view prices in USD or GBP (1 GBP = 1.35 USD).
+ * The choice lives in the qi_cur cookie; static pages are converted in app.js, WooCommerce here. */
+define( 'QI_GBP_RATE', 1.35 );
+function qi_is_gbp() {
+	return ! ( is_admin() && ! wp_doing_ajax() ) && isset( $_COOKIE['qi_cur'] ) && 'gbp' === $_COOKIE['qi_cur'];
+}
+add_filter( 'woocommerce_currency', function ( $c ) {
+	return qi_is_gbp() ? 'GBP' : $c;
+} );
+foreach ( array( 'woocommerce_product_get_price', 'woocommerce_product_get_regular_price', 'woocommerce_product_get_sale_price' ) as $qi_h ) {
+	add_filter( $qi_h, function ( $p ) {
+		return ( '' === $p || ! qi_is_gbp() ) ? $p : round( (float) $p / QI_GBP_RATE, 2 );
+	} );
+}

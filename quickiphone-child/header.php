@@ -22,16 +22,22 @@
 			</div>
 			<a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>">FAQ</a>
 			<a href="<?php echo esc_url( home_url( '/support/' ) ); ?>">Support</a>
+			<div class="qi-cur-m"><span>Currency</span><button type="button" data-qi-cur="usd">USD $</button><button type="button" data-qi-cur="gbp">GBP £</button></div>
 		</nav>
 		<div class="qi-actions">
 			<form class="qi-hsearch" action="<?php echo esc_url( home_url( '/destinations/' ) ); ?>" method="get" role="search">
 				<input type="search" name="q" list="qi-countries" placeholder="Search destinations" aria-label="Search destinations" autocomplete="off">
 				<button type="submit" aria-label="Search">&#128269;</button>
 			</form>
-			<a class="qi-pill qi-pill--red" href="<?php echo esc_url( home_url( '/destinations/' ) ); ?>">Top up</a>
-			<a class="qi-pill" href="<?php echo esc_url( home_url( '/account/' ) ); ?>">&#128100; My account</a>
-			<span class="qi-pill qi-lang" title="Prices are shown in US dollars"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/flags/us.svg' ); ?>" alt="" width="22" height="16"> USD</span>
-			<a class="qi-pill qi-ico qi-cart" href="<?php echo esc_url( home_url( '/cart/' ) ); ?>" aria-label="Cart">&#128722;<?php echo qi_cart_badge(); ?></a>
+			<a class="qi-pill qi-ico qi-acct" href="<?php echo esc_url( home_url( '/account/' ) ); ?>" aria-label="My account" title="My account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
+			<div class="qi-curwrap">
+				<button type="button" class="qi-pill qi-lang" data-qi-curbtn aria-haspopup="true" aria-label="Change currency"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/flags/us.svg' ); ?>" alt="" width="22" height="16" data-flag-base="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/flags/' ); ?>"> <span data-qi-curlabel>USD</span> &#9662;</button>
+				<div class="qi-curmenu" hidden>
+					<button type="button" data-qi-cur="usd"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/flags/us.svg' ); ?>" alt="" width="22" height="16"> USD &middot; US dollar</button>
+					<button type="button" data-qi-cur="gbp"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/flags/gb.svg' ); ?>" alt="" width="22" height="16"> GBP &middot; British pound</button>
+				</div>
+			</div>
+			<a class="qi-pill qi-ico qi-cart" href="<?php echo esc_url( home_url( '/cart/' ) ); ?>" aria-label="Cart"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20.6 8H6"/></svg><?php echo qi_cart_badge(); ?></a>
 		</div>
 		<?php echo qi_country_datalist(); ?>
 	</div>

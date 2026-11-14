@@ -88,4 +88,4 @@ $data['start']   = $q;
 </section>
 
 <script type="application/json" id="qi-dest-data"><?php echo wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
-<?php get_footer(); ?>
+<?php get_template_part( 'parts', 'compat' ); get_footer(); ?>

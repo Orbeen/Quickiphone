@@ -52,3 +52,24 @@
 /* Cart: clear, prominent checkout button and visible product images */
 .qp-shop .wc-proceed-to-checkout .checkout-button{display:block;width:100%;text-align:center;font-size:18px;padding:18px 28px!important;background:var(--qi-yellow)!important;color:#111!important;border:2px solid #111;border-radius:99px}
 .qp-shop table.cart img{width:64px;height:auto;border-radius:12px;background:var(--qi-yellow);padding:6px}
+
+/* Account / login: boxed yellow card with clearly visible fields (matches Submit a ticket) */
+.qp-shop .woocommerce-form-login,.qp-shop .woocommerce-form-register,.qp-shop .woocommerce-ResetPassword,.qp-shop .woocommerce-EditAccountForm{background:#F1E58A;border:0;border-radius:26px;padding:28px;margin:0}
+.qp-shop .u-columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.qp-shop .u-columns .u-column1,.qp-shop .u-columns .u-column2{float:none;width:auto}
+.qp-shop .woocommerce-form-login label,.qp-shop .woocommerce-form-register label,.qp-shop .woocommerce-EditAccountForm label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+.qp-shop input.input-text,.qp-shop .woocommerce-form-login input[type=text],.qp-shop .woocommerce-form-login input[type=password],.qp-shop .woocommerce-form-login input[type=email]{width:100%;background:#FFF8D6!important;border:1px solid #d6c968!important;border-radius:14px;padding:14px!important;box-shadow:none}
+.qp-shop .woocommerce-form-login input:focus,.qp-shop .woocommerce-form-register input:focus,.qp-shop input.input-text:focus{outline:2px solid #111;outline-offset:1px}
+.qp-shop .password-input{display:block;position:relative}
+.qp-shop .show-password-input{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
+@media(max-width:760px){.qp-shop .u-columns{grid-template-columns:1fr}}
+
+/* Cart/checkout readability: dark text in fields, visible placeholders, readable disabled buttons */
+.qp-shop input.input-text,.qp-shop input.qty,.qp-shop select,.qp-shop textarea{color:#111!important}
+.qp-shop input::placeholder,.qp-shop textarea::placeholder{color:#6b6b5e;opacity:1}
+.qp-shop button.button,.qp-shop button.button:disabled,.qp-shop button.button[disabled],.qp-shop button[name=update_cart]{background:#111!important;color:#fff!important}
+.qp-shop button.button:disabled,.qp-shop button.button[disabled]{opacity:.45;cursor:not-allowed}
+.qp-shop .woocommerce-message,.qp-shop .woocommerce-info,.qp-shop .woocommerce-message a,.qp-shop .woocommerce-info a{color:#111!important}
+.qp-shop .woocommerce-message .button{background:#111!important;color:#fff!important}
+.qp-shop .woocommerce-cart-form{overflow-x:auto}
+.qp-shop table.cart td.actions .coupon{display:flex;gap:10px;flex-wrap:wrap;align-items:center}

@@ -74,4 +74,4 @@ $ids  = get_option( 'qi_product_map', array() );
 		</div>
 	</div>
 </section>
-<?php get_footer(); ?>
+<?php get_template_part( 'parts', 'compat' ); get_footer(); ?>
