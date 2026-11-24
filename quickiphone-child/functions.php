@@ -33,6 +33,16 @@ add_filter( 'body_class', function ( $c ) {
 	return $c;
 } );
 
+/* Allow at most $max hits per $key within $ttl seconds (forms have no nonce, so this is the spam brake). */
+function qi_throttle( $key, $max, $ttl ) {
+	$k = 'qi_rl_' . md5( $key );
+	$n = (int) get_transient( $k );
+	if ( $n >= $max ) { return false; }
+	set_transient( $k, $n + 1, $ttl );
+	return true;
+}
+function qi_ip() { return isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : ''; }
+
 /* Handle the support form (no plugin needed). */
 add_action( 'admin_post_nopriv_qi_support', 'qi_handle_support' );
 add_action( 'admin_post_qi_support', 'qi_handle_support' );
@@ -41,18 +51,24 @@ function qi_handle_support() {
 	if ( ! empty( $_POST['website'] ) ) {
 		wp_die( 'Invalid request.' );
 	}
-	$name    = sanitize_text_field( $_POST['name'] ?? '' );
-	$email   = sanitize_email( $_POST['email'] ?? '' );
-	$topic   = sanitize_text_field( $_POST['topic'] ?? '' );
-	$order   = sanitize_text_field( $_POST['order'] ?? '' );
-	$subject = sanitize_text_field( $_POST['subject'] ?? '' );
-	$message = sanitize_textarea_field( $_POST['message'] ?? '' );
+	$in      = wp_unslash( $_POST ); // WordPress adds slashes to form data
+	$name    = sanitize_text_field( $in['name'] ?? '' );
+	$email   = sanitize_email( $in['email'] ?? '' );
+	$topic   = sanitize_text_field( $in['topic'] ?? '' );
+	$order   = sanitize_text_field( $in['order'] ?? '' );
+	$subject = sanitize_text_field( $in['subject'] ?? '' );
+	$message = sanitize_textarea_field( $in['message'] ?? '' );
 	$ok     = false;
 	$ticket = '';
-	if ( $name && is_email( $email ) && $message ) {
-		// Sequential ticket number, CAS- plus 7 digits (first one is CAS-1000001).
-		$n      = (int) get_option( 'qi_ticket_seq', 1000000 ) + 1;
-		update_option( 'qi_ticket_seq', $n, false );
+	if ( $name && is_email( $email ) && $message && qi_throttle( 'support' . qi_ip(), 5, HOUR_IN_SECONDS ) ) {
+		// Sequential ticket number, CAS- plus 7 digits (first one is CAS-1000001). LAST_INSERT_ID(expr) adds one
+		// and hands back that value for this connection only, so two simultaneous tickets never share a number.
+		global $wpdb;
+		add_option( 'qi_ticket_seq', 1000000, '', 'no' );
+		$wpdb->query( "UPDATE {$wpdb->options} SET option_value = LAST_INSERT_ID( option_value + 1 ) WHERE option_name = 'qi_ticket_seq'" );
+		$n = (int) $wpdb->get_var( 'SELECT LAST_INSERT_ID()' );
+		wp_cache_delete( 'qi_ticket_seq', 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
 		$ticket = 'CAS-' . $n;
 		$body   = "Ticket: $ticket
 Name: $name
@@ -66,7 +82,7 @@ $message";
 	// Confirmation to the customer: fixed text only (nothing the visitor typed), and rate limited
 	// per address, per IP and globally so the form cannot be used to mail strangers.
 	if ( $ok ) {
-		$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : '';
+		$ip   = qi_ip();
 		$k_e  = 'qi_conf_' . md5( strtolower( $email ) );
 		$k_ip = 'qi_confip_' . md5( $ip );
 		$sent_ip = (int) get_transient( $k_ip );
@@ -95,16 +111,6 @@ support@quickiphone.com",
 /* URL of a file in this theme's assets folder. */
 function qi_asset( $path ) {
 	return esc_url( get_stylesheet_directory_uri() . '/assets/' . ltrim( $path, '/' ) );
-}
-
-/* Shared data used by several templates. */
-function qi_destinations() {
-	return array(
-		array( '🇯🇵', 'Japan', '1 GB – 20 GB · 4G/5G', '$4.50' ),
-		array( '🇺🇸', 'United States', '1 GB – Unlimited · 4G/5G', '$3.90' ),
-		array( '🇹🇷', 'Türkiye', '1 GB – 20 GB · 4G/5G', '$3.50' ),
-		array( '🇹🇭', 'Thailand', '1 GB – Unlimited · 4G/5G', '$3.90' ),
-	);
 }
 
 /* Cart count badge, refreshed by WooCommerce's cart fragments after add-to-cart. */
@@ -141,8 +147,8 @@ add_action( 'woocommerce_after_single_product', function () {
 add_action( 'admin_post_nopriv_qi_news', 'qi_handle_news' );
 add_action( 'admin_post_qi_news', 'qi_handle_news' );
 function qi_handle_news() {
-	$ok = empty( $_POST['website'] ); // trap field instead of a nonce (cached pages)
-	$e  = sanitize_email( $_POST['email'] ?? '' );
+	$ok = empty( $_POST['website'] ) && qi_throttle( 'news' . qi_ip(), 10, HOUR_IN_SECONDS ); // trap field + rate limit instead of a nonce (cached pages)
+	$e  = sanitize_email( wp_unslash( $_POST['email'] ?? '' ) );
 	if ( $ok && is_email( $e ) ) {
 		$list = get_option( 'qi_newsletter', array() );
 		if ( ! in_array( $e, $list, true ) ) {
@@ -187,6 +193,14 @@ add_filter( 'pre_get_document_title', function ( $t ) {
 /* Currencies shoppers can view prices in. Rates are units per 1 USD (GBP: 1 GBP = 1.35 USD).
  * One table feeds WooCommerce prices, the header menu and the browser-side price conversion. */
 function qi_currencies() {
+	$t = qi_currency_table();
+	// Optional override without a deploy: wp option update qi_rates '{"eur":0.82,"zar":15.1}' --format=json
+	foreach ( (array) get_option( 'qi_rates', array() ) as $c => $r ) {
+		if ( isset( $t[ $c ] ) && is_numeric( $r ) && $r > 0 ) { $t[ $c ]['rate'] = (float) $r; }
+	}
+	return $t;
+}
+function qi_currency_table() {
 	return array(
 		'usd' => array( 'rate' => 1, 'symbol' => '$', 'flag' => 'us', 'label' => 'USD' ),
 		'gbp' => array( 'rate' => 1 / 1.35, 'symbol' => '£', 'flag' => 'gb', 'label' => 'GBP' ),
@@ -213,12 +227,13 @@ add_filter( 'woocommerce_currency_symbol', function ( $sym, $code ) {
 }, 10, 2 );
 foreach ( array( 'woocommerce_product_get_price', 'woocommerce_product_get_regular_price', 'woocommerce_product_get_sale_price' ) as $qi_h ) {
 	add_filter( $qi_h, function ( $p ) {
-		return ( '' === $p || 'usd' === qi_cur() ) ? $p : round( (float) $p * qi_currencies()[ qi_cur() ]['rate'], 2 );
+		return ( '' === $p || 'usd' === qi_cur() ) ? $p : round( (float) $p * qi_currencies()[ qi_cur() ]['rate'] + 1e-9, 2 ) /* epsilon: PHP 8.4 rounds 13.455 down, app.js rounds it up */;
 	} );
 }
 
-/* Tawk.to live chat widget (code supplied by the client), loaded before </body> on every page. */
+/* Tawk.to live chat widget (code supplied by the client), loaded before </body> on every page except checkout. */
 add_action( 'wp_footer', function () {
+	if ( function_exists( 'is_checkout' ) && is_checkout() ) { return; } // keep third-party scripts off the payment page
 	?>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
@@ -235,18 +250,6 @@ s0.parentNode.insertBefore(s1,s0);
 <!--End of Tawk.to Script-->
 	<?php
 }, 99 );
-
-/* Editable Divi area at the bottom of the builder pages. The pages are PHP templates and never printed the
- * page content, so the Visual Builder opened with nothing to edit. Sections added there show above the footer. */
-function qi_divi_zone() {
-	echo '<div class="qi-divi-zone">';
-	rewind_posts();
-	while ( have_posts() ) {
-		the_post();
-		the_content();
-	}
-	echo '</div>';
-}
 
 /* Dynamic bits used inside Divi-built pages (shortcodes in text modules). */
 add_shortcode( 'qi_compat', function () { ob_start(); get_template_part( 'parts', 'compat' ); return ob_get_clean(); } );

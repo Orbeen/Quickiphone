@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
       slides.forEach(function (el, i) { el.classList.toggle('on', i === cur); });
       dots.forEach(function (el, i) { el.classList.toggle('on', i === cur); });
     }
-    function auto() { clearInterval(timer); timer = setInterval(function () { show(cur + 1); }, 6000); }
+    function auto() { clearInterval(timer); if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer = setInterval(function () { show(cur + 1); }, 6000); }
     dots.forEach(function (d, i) { d.addEventListener('click', function () { show(i); auto(); }); });
     [].slice.call(slider.querySelectorAll('.qi-arrows button')).forEach(function (b) {
       b.addEventListener('click', function () { show(cur + parseInt(b.getAttribute('data-dir'), 10)); auto(); });

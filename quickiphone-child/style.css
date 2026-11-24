@@ -346,7 +346,6 @@ body{top:0!important}
 .goog-text-highlight{background:none!important;box-shadow:none!important}
 
 /* Empty builder placeholder stays invisible on the live site (it is still visible inside the Visual Builder) */
-body:not(.et-fb) .qi-divi-zone .et_pb_section:not(:has(.et_pb_module)){display:none}
 
 /* Divi-built pages: keep the theme look (card grid, pill button) */
 body .qi-section .et_pb_row.qi-wrap{display:grid!important;grid-template-columns:repeat(4,1fr);gap:20px;width:100%}
