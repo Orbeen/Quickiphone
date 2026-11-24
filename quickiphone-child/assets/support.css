@@ -9,7 +9,7 @@
 .qs-in h1 em{display:block}
 .qs-mail{background:#fff;border-radius:26px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.12);max-width:440px;margin-left:auto}
 .qs-mail i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#111;color:var(--qi-yellow);display:grid;place-items:center;margin-bottom:16px}
-.qs-mail small{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7b8882}
+.qs-mail small{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#5b6560}
 .qs-mail .addr{display:block;font-size:24px;font-weight:700;margin:4px 0 14px}
 .qs-mail .send{font-size:13px;font-weight:700}
 .qs-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}

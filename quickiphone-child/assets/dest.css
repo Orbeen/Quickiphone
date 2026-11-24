@@ -32,11 +32,11 @@
 .qi-plan2{position:relative;background:#fff;border-radius:20px;padding:18px;min-height:220px;box-shadow:0 6px 24px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:2px}
 .qi-plan2.hot{border:2px solid var(--qi-ink)}
 .qi-plan2 em{position:absolute;right:16px;top:16px;background:var(--qi-yellow);font-style:normal;font-size:10px;font-weight:800;padding:4px 9px;border-radius:99px;text-transform:uppercase}
-.qi-plan2>small{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7b8882}
+.qi-plan2>small{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5b6560}
 .qi-plan2 .gb{font-size:28px;font-weight:800;line-height:1.1}
-.qi-plan2 .spd{font-size:12px;color:#7b8882;margin-bottom:6px}
+.qi-plan2 .spd{font-size:12px;color:#5b6560;margin-bottom:6px}
 .qi-plan2 .days strong{font-size:20px;margin-right:6px}
-.qi-plan2 .days span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7b8882}
+.qi-plan2 .days span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5b6560}
 .qi-plan2 .lbl{margin-top:8px}
 .qi-plan2 .price{font-size:22px;margin-bottom:10px}
 .qi-plan2 .qi-btn{justify-content:center}
@@ -54,3 +54,13 @@
 .qi-pick select{min-width:0;width:100%}
 @media(max-width:980px){.qi-dhero-in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.qi-seg button{padding:12px 6px;font-size:13px}.qi-dhero h1{overflow-wrap:anywhere}}
+
+/* Tapping a country scrolls to its packs (leave room for the sticky header) */
+[data-avail]{scroll-margin-top:96px}
+/* Data packs turn yellow on hover */
+.qi-plan2{transition:background .15s}
+.qi-plan2:hover{background:var(--qi-yellow)}
+
+/* Country flags: in the hero circle and next to the country name */
+.qi-pick .code img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.qi-plans [data-name] img{height:.62em;width:.93em;object-fit:cover;margin-right:12px;border-radius:3px;vertical-align:baseline}

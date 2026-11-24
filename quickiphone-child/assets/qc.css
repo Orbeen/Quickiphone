@@ -28,7 +28,7 @@
 .qc-card .b{padding:20px}
 .qc-card .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .qc-card .meta span{background:#111;color:#fff;border-radius:99px;padding:7px 12px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.qc-card .meta small{color:#7b8882}
+.qc-card .meta small{color:#5b6560}
 .qc-card .plan{background:#FFF8D6;border-radius:20px;padding:16px;margin-bottom:12px}
 .qc-card .plan.hot{background:var(--qi-yellow);border:2px solid #111}
 .qc-card .plan .row{display:flex;justify-content:space-between;align-items:baseline}
@@ -39,7 +39,7 @@
 .qc-card .plan .qi-btn{width:100%;justify-content:center;background:var(--qi-yellow);color:#111!important}
 .qc-card .plan.hot .qi-btn{background:#111;color:#fff!important}
 .qc-card .foot{text-align:center;font-weight:600;font-size:13px;margin:8px 0 0}
-.qc-card .foot small{color:#7b8882;font-weight:400}
+.qc-card .foot small{color:#5b6560;font-weight:400}
 .qc-setup{background:var(--qi-yellow);padding:40px 0}
 .qc-setup h2{font-size:clamp(26px,3vw,36px)}
 .qc-card .b{padding:28px}

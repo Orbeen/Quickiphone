@@ -79,10 +79,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Currency: USD or GBP (1 GBP = 1.35 USD). The choice is a cookie so WooCommerce can read it too.
 (function () {
-  var RATE = 1.35;
-  function cur() { var m = document.cookie.match(/(?:^|; )qi_cur=(gbp|usd)/); return m ? m[1] : 'usd'; }
+  function cur() { var m = document.cookie.match(/(?:^|; )qi_cur=([a-z]{3})/); return m && window.QI_CUR && window.QI_CUR[m[1]] ? m[1] : 'usd'; }
+  // Google Translate reorders "£3.33" to "3,33 £" in some languages, so prices are marked as not translatable.
+  var MONEY = '.price, .from b, .woocommerce-Price-amount, .wc-block-formatted-money-amount, .wc-block-components-formatted-money-amount';
+  function keepPrices(root) {
+    [].forEach.call((root || document).querySelectorAll(MONEY), function (e) { e.setAttribute('translate', 'no'); e.classList.add('notranslate'); });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var q = 0; // checkout and cart render their prices after load
+    new MutationObserver(function () { if (!q) q = setTimeout(function () { q = 0; keepPrices(); }, 200); }).observe(document.body, { childList: true, subtree: true });
+  });
   window.qiPrices = function (root) {
-    var gbp = cur() === 'gbp';
+    keepPrices(root);
+    var C = window.QI_CUR[cur()];
     [].forEach.call((root || document).querySelectorAll('.price, .from b'), function (e) {
       if (e.children.length) return; // WooCommerce prices are converted on the server
       var u = e.getAttribute('data-usd');
@@ -91,14 +100,14 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!m) return;
         u = m[1].replace(/,/g, ''); e.setAttribute('data-usd', u);
       }
-      e.textContent = gbp ? '£' + (parseFloat(u) / RATE).toFixed(2) : '$' + parseFloat(u).toFixed(2);
+      e.textContent = C.symbol + (Math.round((parseFloat(u) * C.rate + 1e-9) * 100) / 100).toFixed(2); // epsilon: 66.645 must round up like PHP
     });
   };
   document.addEventListener('DOMContentLoaded', function () {
     var c = cur(), lab = document.querySelector('[data-qi-curlabel]'), btn = document.querySelector('[data-qi-curbtn]');
     if (lab) lab.textContent = c.toUpperCase();
     var flag = btn && btn.querySelector('img');
-    if (flag) flag.src = flag.getAttribute('data-flag-base') + (c === 'gbp' ? 'gb' : 'us') + '.svg';
+    if (flag) flag.src = flag.getAttribute('data-flag-base') + window.QI_CUR[c].flag + '.svg';
     [].forEach.call(document.querySelectorAll('[data-qi-cur]'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-qi-cur') === c);
       b.addEventListener('click', function () {
@@ -106,11 +115,57 @@ document.addEventListener('DOMContentLoaded', function () {
         location.reload();
       });
     });
-    var menu = document.querySelector('.qi-curmenu');
-    if (btn && menu) {
-      btn.addEventListener('click', function (e) { e.stopPropagation(); menu.hidden = !menu.hidden; });
-      document.addEventListener('click', function () { menu.hidden = true; });
-    }
+    [].forEach.call(document.querySelectorAll('.qi-curwrap'), function (w) {
+      var b = w.querySelector('.qi-pill'), m = w.querySelector('.qi-curmenu');
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = m.hidden;
+        [].forEach.call(document.querySelectorAll('.qi-curmenu'), function (x) { x.hidden = true; });
+        m.hidden = !open;
+      });
+      document.addEventListener('click', function () { m.hidden = true; });
+    });
     window.qiPrices();
+  });
+})();
+
+// Account page: show a "Register new customer" button; the registration form opens when it is clicked.
+document.addEventListener('DOMContentLoaded', function () {
+  var reg = document.querySelector('.qp-shop .u-column2'), login = document.querySelector('.qp-shop .u-column1');
+  if (!reg || !login) return;
+  var em = reg.querySelector('input[type=email]');
+  if (!(em && em.value)) reg.style.display = 'none';
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'button qi-register-btn'; b.textContent = 'Register new customer';
+  b.addEventListener('click', function () { reg.style.display = ''; b.style.display = 'none'; reg.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  if (reg.style.display === 'none') login.appendChild(b);
+});
+
+// Language: Google Website Translator, loaded only when a language other than English is chosen.
+// shortcut: machine translation, Arabic keeps the left-to-right layout; upgrade to Polylang/WPML for human translations.
+(function () {
+  function lang() { var m = document.cookie.match(/(?:^|; )googtrans=\/en\/([a-z]{2})/); return m ? m[1] : 'en'; }
+  window.qiTranslateInit = function () {
+    new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'es,fr,de,ar', autoDisplay: false }, 'qi-gt');
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    var l = lang(), lab = document.querySelector('[data-qi-langlabel]');
+    if (lab) lab.textContent = l.toUpperCase();
+    if (l !== 'en') {
+      var t = document.title, te = document.querySelector('title'); // keep the brand name in the tab title
+      if (te) new MutationObserver(function () { if (document.title !== t) document.title = t; }).observe(te, { childList: true });
+      var s = document.createElement('script');
+      s.src = 'https://translate.google.com/translate_a/element.js?cb=qiTranslateInit';
+      document.head.appendChild(s);
+    }
+    [].forEach.call(document.querySelectorAll('[data-qi-lang]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-qi-lang') === l);
+      b.addEventListener('click', function () {
+        var c = b.getAttribute('data-qi-lang'), gone = 'googtrans=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT';
+        document.cookie = gone; document.cookie = gone + ';domain=' + location.hostname; document.cookie = gone + ';domain=.' + location.hostname;
+        if (c !== 'en') document.cookie = 'googtrans=/en/' + c + ';path=/';
+        location.reload();
+      });
+    });
   });
 })();

@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var b = el('button', 'qi-tile' + (cur && cur.name === c.name ? ' on' : ''));
       b.type = 'button'; b.style.backgroundImage = 'url("' + c.imgUrl + '")';
       b.appendChild(el('i', '', c.code)); b.appendChild(el('span', '', c.name));
-      b.addEventListener('click', function () { choose(c.name); });
+      b.addEventListener('click', function () { choose(c.name); var t = document.querySelector('[data-avail]'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       box.appendChild(b);
     });
   }
@@ -49,10 +49,11 @@ document.addEventListener('DOMContentLoaded', function () {
     $('[data-kicker]').textContent = reg ? 'Multi-country eSIM plans' : 'Local eSIM plans';
     $('[data-title]').textContent = 'Explore ' + cur.name + '.';
     $('[data-tag]').textContent = cur.tag;
-    $('[data-code]').textContent = cur.code;
+    var fl = function () { if (mode !== 'countries' && cur.code !== 'EU') return null; var i = document.createElement('img'); i.src = D.flags + cur.code.toLowerCase() + '.svg?v=2'; i.alt = ''; return i; };
+    var cd = $('[data-code]'); cd.textContent = ''; var f1 = fl(); if (f1) cd.appendChild(f1); else cd.textContent = cur.code;
     $('[data-pick-label]').textContent = reg ? 'Select your regional pack' : 'Select your country';
     $('[data-avail]').textContent = reg ? 'Available regional packages' : 'Available packages for';
-    $('[data-name]').textContent = cur.name;
+    var nm = $('[data-name]'); nm.textContent = ''; var f2 = fl(); if (f2) nm.appendChild(f2); nm.appendChild(document.createTextNode(cur.name));
     $('[data-net]').textContent = cur.net;
     $('[data-hero]').style.backgroundImage = 'linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.2)),url("' + cur.imgUrl + '")';
     tiles(); options(); plans();

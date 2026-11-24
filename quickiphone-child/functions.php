@@ -47,12 +47,48 @@ function qi_handle_support() {
 	$order   = sanitize_text_field( $_POST['order'] ?? '' );
 	$subject = sanitize_text_field( $_POST['subject'] ?? '' );
 	$message = sanitize_textarea_field( $_POST['message'] ?? '' );
-	$ok = false;
+	$ok     = false;
+	$ticket = '';
 	if ( $name && is_email( $email ) && $message ) {
-		$body = "Name: $name\nEmail: $email\nTopic: $topic\nOrder: $order\n\n$message";
-		$ok = wp_mail( 'support@quickiphone.com', '[Ticket] ' . $subject, $body, array( 'Reply-To: ' . $email ) );
+		// Sequential ticket number, CAS- plus 7 digits (first one is CAS-1000001).
+		$n      = (int) get_option( 'qi_ticket_seq', 1000000 ) + 1;
+		update_option( 'qi_ticket_seq', $n, false );
+		$ticket = 'CAS-' . $n;
+		$body   = "Ticket: $ticket
+Name: $name
+Email: $email
+Topic: $topic
+Order: $order
+
+$message";
+		$ok     = wp_mail( 'support@quickiphone.com', '[' . $ticket . '] ' . $subject, $body, array( 'Reply-To: ' . $email ) );
 	}
-	wp_safe_redirect( add_query_arg( 'sent', $ok ? '1' : '0', wp_get_referer() ?: home_url( '/support/' ) ) );
+	// Confirmation to the customer: fixed text only (nothing the visitor typed), and rate limited
+	// per address, per IP and globally so the form cannot be used to mail strangers.
+	if ( $ok ) {
+		$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : '';
+		$k_e  = 'qi_conf_' . md5( strtolower( $email ) );
+		$k_ip = 'qi_confip_' . md5( $ip );
+		$sent_ip = (int) get_transient( $k_ip );
+		$sent_all = (int) get_transient( 'qi_conf_hour' );
+		if ( ! get_transient( $k_e ) && $sent_ip < 3 && $sent_all < 60 ) {
+			set_transient( $k_e, 1, 10 * MINUTE_IN_SECONDS );
+			set_transient( $k_ip, $sent_ip + 1, HOUR_IN_SECONDS );
+			set_transient( 'qi_conf_hour', $sent_all + 1, HOUR_IN_SECONDS );
+			wp_mail(
+				$email,
+				'We received your ticket ' . $ticket,
+				"Thanks for contacting Quickiphone. Your ticket number: $ticket
+
+Our support team will reply by email soon. Please quote this number if you write to us again.
+
+Quickiphone Support
+support@quickiphone.com",
+				array( 'Reply-To: support@quickiphone.com' )
+			);
+		}
+	}
+	wp_safe_redirect( add_query_arg( array( 'sent' => $ok ? '1' : '0', 'ticket' => $ok ? $ticket : false ), wp_get_referer() ?: home_url( '/support/' ) ) );
 	exit;
 }
 
@@ -148,17 +184,92 @@ add_filter( 'pre_get_document_title', function ( $t ) {
 	return is_front_page() ? get_bloginfo( 'name' ) : $t;
 }, 99 );
 
-/* Dual currency: shoppers can view prices in USD or GBP (1 GBP = 1.35 USD).
- * The choice lives in the qi_cur cookie; static pages are converted in app.js, WooCommerce here. */
-define( 'QI_GBP_RATE', 1.35 );
-function qi_is_gbp() {
-	return ! ( is_admin() && ! wp_doing_ajax() ) && isset( $_COOKIE['qi_cur'] ) && 'gbp' === $_COOKIE['qi_cur'];
+/* Currencies shoppers can view prices in. Rates are units per 1 USD (GBP: 1 GBP = 1.35 USD).
+ * One table feeds WooCommerce prices, the header menu and the browser-side price conversion. */
+function qi_currencies() {
+	return array(
+		'usd' => array( 'rate' => 1, 'symbol' => '$', 'flag' => 'us', 'label' => 'USD' ),
+		'gbp' => array( 'rate' => 1 / 1.35, 'symbol' => '£', 'flag' => 'gb', 'label' => 'GBP' ),
+		'eur' => array( 'rate' => 0.80, 'symbol' => '€', 'flag' => 'eu', 'label' => 'EUR' ),
+		'zar' => array( 'rate' => 14.81, 'symbol' => 'R', 'flag' => 'za', 'label' => 'ZAR' ),
+		'cad' => array( 'rate' => 1.38, 'symbol' => 'C$', 'flag' => 'ca', 'label' => 'CAD' ),
+		'aud' => array( 'rate' => 1.38, 'symbol' => 'A$', 'flag' => 'au', 'label' => 'AUD' ),
+	);
 }
+function qi_cur() {
+	$c = isset( $_COOKIE['qi_cur'] ) ? $_COOKIE['qi_cur'] : 'usd';
+	return ( ! ( is_admin() && ! wp_doing_ajax() ) && isset( qi_currencies()[ $c ] ) ) ? $c : 'usd';
+}
+add_action( 'wp_head', function () {
+	echo '<script>window.QI_CUR=' . wp_json_encode( qi_currencies() ) . ';</script>' . "
+";
+}, 1 );
 add_filter( 'woocommerce_currency', function ( $c ) {
-	return qi_is_gbp() ? 'GBP' : $c;
+	return strtoupper( qi_cur() );
 } );
+add_filter( 'woocommerce_currency_symbol', function ( $sym, $code ) {
+	$all = qi_currencies();
+	return isset( $all[ strtolower( $code ) ] ) ? $all[ strtolower( $code ) ]['symbol'] : $sym;
+}, 10, 2 );
 foreach ( array( 'woocommerce_product_get_price', 'woocommerce_product_get_regular_price', 'woocommerce_product_get_sale_price' ) as $qi_h ) {
 	add_filter( $qi_h, function ( $p ) {
-		return ( '' === $p || ! qi_is_gbp() ) ? $p : round( (float) $p / QI_GBP_RATE, 2 );
+		return ( '' === $p || 'usd' === qi_cur() ) ? $p : round( (float) $p * qi_currencies()[ qi_cur() ]['rate'], 2 );
 	} );
 }
+
+/* Tawk.to live chat widget (code supplied by the client), loaded before </body> on every page. */
+add_action( 'wp_footer', function () {
+	?>
+<!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6af7d06bb9b3533c44c66024/1k7c0c9lv';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
+	<?php
+}, 99 );
+
+/* Editable Divi area at the bottom of the builder pages. The pages are PHP templates and never printed the
+ * page content, so the Visual Builder opened with nothing to edit. Sections added there show above the footer. */
+function qi_divi_zone() {
+	echo '<div class="qi-divi-zone">';
+	rewind_posts();
+	while ( have_posts() ) {
+		the_post();
+		the_content();
+	}
+	echo '</div>';
+}
+
+/* Dynamic bits used inside Divi-built pages (shortcodes in text modules). */
+add_shortcode( 'qi_compat', function () { ob_start(); get_template_part( 'parts', 'compat' ); return ob_get_clean(); } );
+
+add_shortcode( 'qi_support_notice', function () {
+	if ( ! isset( $_GET['sent'] ) ) { return ''; }
+	if ( '1' !== $_GET['sent'] ) { return '<div class="qi-notice">Sorry, we could not send your ticket. Please email support@quickiphone.com directly.</div>'; }
+	$t = isset( $_GET['ticket'] ) ? sanitize_text_field( wp_unslash( $_GET['ticket'] ) ) : '';
+	$n = preg_match( '/^CAS-\d{7}$/', $t ) ? ' Your ticket number is <strong>' . esc_html( $t ) . '</strong>.' : '';
+	return '<div class="qi-notice">Thanks! Your ticket was sent.' . $n . " We'll reply by email soon.</div>";
+} );
+
+add_shortcode( 'qi_dest_data', function () {
+	$data = json_decode( (string) file_get_contents( get_stylesheet_directory() . '/data/destinations.json' ), true );
+	if ( ! is_array( $data ) ) { $data = array( 'plans' => array(), 'countries' => array(), 'regions' => array() ); }
+	foreach ( array( 'countries', 'regions' ) as $k ) {
+		foreach ( $data[ $k ] as &$row ) { $row['imgUrl'] = qi_asset( 'dest/' . $row['img'] . '.jpg' ); }
+		unset( $row );
+	}
+	$data['popular'] = array( 'Japan', 'United States', 'Türkiye', 'Saudi Arabia', 'UAE', 'United Kingdom', 'France', 'Spain' );
+	$data['cart']    = home_url( '/cart/' );
+	$data['ids']     = get_option( 'qi_product_map', array() );
+	$data['start']   = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
+	$data['flags']   = qi_asset( 'flags/' );
+	return '<script type="application/json" id="qi-dest-data">' . wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
+} );
