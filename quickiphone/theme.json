@@ -1,0 +1,46 @@
+{
+	"$schema": "https://schemas.wp.org/wp/6.8/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": true,
+		"color": {
+			"defaultPalette": false,
+			"defaultGradients": false,
+			"palette": [
+				{ "slug": "yellow", "name": "Yellow", "color": "#F4E342" },
+				{ "slug": "cream", "name": "Cream", "color": "#FFF8D6" },
+				{ "slug": "ink", "name": "Ink", "color": "#111111" },
+				{ "slug": "black", "name": "Black", "color": "#000000" },
+				{ "slug": "red", "name": "Red", "color": "#E00000" },
+				{ "slug": "white", "name": "White", "color": "#FFFFFF" },
+				{ "slug": "muted", "name": "Muted", "color": "#5b5b52" }
+			]
+		},
+		"typography": {
+			"defaultFontSizes": false,
+			"fontFamilies": [
+				{ "slug": "dm-sans", "name": "DM Sans", "fontFamily": "\"DM Sans\", sans-serif" },
+				{ "slug": "dm-serif", "name": "DM Serif Display", "fontFamily": "\"DM Serif Display\", Georgia, serif" }
+			]
+		},
+		"layout": { "contentSize": "1200px", "wideSize": "1280px" }
+	},
+	"styles": {
+		"color": { "background": "#FFF8D6", "text": "#111111" },
+		"typography": { "fontFamily": "var(--wp--preset--font-family--dm-sans)", "fontSize": "16px", "lineHeight": "1.5" },
+		"spacing": { "padding": { "top": "0", "right": "0", "bottom": "0", "left": "0" } },
+		"elements": {
+			"link": { "color": { "text": "inherit" }, "typography": { "textDecoration": "none" } },
+			"button": {
+				"color": { "background": "#111111", "text": "#FFFFFF" },
+				"border": { "radius": "99px", "width": "0" },
+				"spacing": { "padding": { "top": "14px", "right": "24px", "bottom": "14px", "left": "24px" } },
+				"typography": { "fontFamily": "var(--wp--preset--font-family--dm-sans)", "fontSize": "15px", "fontWeight": "700", "lineHeight": "1.2" }
+			}
+		}
+	},
+	"templateParts": [
+		{ "name": "header", "area": "header", "title": "Header" },
+		{ "name": "footer", "area": "footer", "title": "Footer" }
+	]
+}

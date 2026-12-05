@@ -46,7 +46,7 @@
 				<button type="button" class="qi-pill qi-lang" data-qi-curbtn aria-haspopup="true" aria-label="Change currency"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/flags/us.svg' ); ?>" alt="" width="22" height="16" data-flag-base="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/flags/' ); ?>"> <span data-qi-curlabel>USD</span> &#9662;</button>
 				<div class="qi-curmenu" hidden>
 					<?php foreach ( qi_currencies() as $k => $c ) : ?>
-					<button type="button" data-qi-cur="<?php echo esc_attr( $k ); ?>"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/flags/' . $c['flag'] . '.svg' ); ?>" alt="" width="22" height="16"> <?php echo esc_html( $c['label'] ); ?></button>
+					<button type="button" data-qi-cur="<?php echo esc_attr( $k ); ?>"><?php if ( $c['flag'] && file_exists( get_stylesheet_directory() . '/assets/flags/' . $c['flag'] . '.svg' ) ) : ?><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/flags/' . $c['flag'] . '.svg' ); ?>" alt="" width="22" height="16"> <?php endif; ?><?php echo esc_html( $c['label'] ); ?></button>
 					<?php endforeach; ?>
 				</div>
 			</div>

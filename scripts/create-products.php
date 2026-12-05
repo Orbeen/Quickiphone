@@ -40,7 +40,10 @@ $cat_c = qi_term( 'Country eSIMs' );
 $cat_r = qi_term( 'Regional eSIMs' );
 $cat_q = qi_term( 'QuickComplete' );
 
-foreach ( array( 'countries' => array( 'c', $cat_c ), 'regions' => array( 'r', $cat_r ) ) as $group => $cfg ) {
+// Once the catalogue is edited in wp-admin, this file must not overwrite those prices.
+$from_file = get_option( 'qi_catalog_imported' ) ? array() : array( 'countries' => array( 'c', $cat_c ), 'regions' => array( 'r', $cat_r ) );
+if ( ! $from_file ) { $map = (array) get_option( 'qi_product_map', array() ); WP_CLI::warning( 'Destinations are managed in wp-admin; only QuickComplete products are updated.' ); }
+foreach ( $from_file as $group => $cfg ) {
 	foreach ( $data[ $group ] as $row ) {
 		foreach ( $data['plans'] as $i => $plan ) {
 			$gb   = $plan[1];
@@ -49,6 +52,12 @@ foreach ( array( 'countries' => array( 'c', $cat_c ), 'regions' => array( 'r', $
 			$name = $row['name'] . ' eSIM - ' . $gb . ' GB / ' . $days . ' days';
 			$id   = qi_upsert( $sku, $name, $row['prices'][ $i ], $cfg[1], $row['net'] . ' - 4G/5G where available.' );
 			$map[ $cfg[0] . '|' . $row['name'] . '|' . $i ] = $id;
+			$made++;
+		}
+		foreach ( $row['unlimited'] ?? array() as $u ) { // [days, price], only where sold
+			$sku = strtoupper( $cfg[0] . '-' . $row['code'] . '-UNL-' . $u[0] . 'D' );
+			$name = $row['name'] . ' eSIM - Unlimited / ' . $u[0] . ( 1 === $u[0] ? ' day' : ' days' );
+			$map[ $cfg[0] . '|' . $row['name'] . '|u' . $u[0] ] = qi_upsert( $sku, $name, $u[1], $cfg[1], $row['net'] . ' - 4G/5G where available.' );
 			$made++;
 		}
 	}

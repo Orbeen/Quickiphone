@@ -4,6 +4,8 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
+require __DIR__ . '/inc/catalog.php';
+
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'qi-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap', array(), null );
 	wp_enqueue_style( 'divi-parent', get_template_directory_uri() . '/style.css' );
@@ -125,9 +127,9 @@ add_filter( 'woocommerce_add_to_cart_fragments', function ( $f ) {
 
 /* Country suggestions for the search boxes. */
 function qi_country_datalist() {
-	$d = json_decode( (string) file_get_contents( get_stylesheet_directory() . '/data/destinations.json' ), true );
+	$d = qi_catalog();
 	$o = '';
-	foreach ( array_merge( (array) ( $d['countries'] ?? array() ), (array) ( $d['regions'] ?? array() ) ) as $r ) {
+	foreach ( array_merge( $d['countries'], $d['regions'] ) as $r ) {
 		$o .= '<option value="' . esc_attr( $r['name'] ) . '">';
 	}
 	return '<datalist id="qi-countries">' . $o . '</datalist>';
@@ -193,6 +195,8 @@ add_filter( 'pre_get_document_title', function ( $t ) {
 /* Currencies shoppers can view prices in. Rates are units per 1 USD (GBP: 1 GBP = 1.35 USD).
  * One table feeds WooCommerce prices, the header menu and the browser-side price conversion. */
 function qi_currencies() {
+	$saved = get_option( 'qi_currency_list' ); // edited in wp-admin > Destinations
+	if ( is_array( $saved ) && $saved ) { return $saved; }
 	$t = qi_currency_table();
 	// Optional override without a deploy: wp option update qi_rates '{"eur":0.82,"zar":15.1}' --format=json
 	foreach ( (array) get_option( 'qi_rates', array() ) as $c => $r ) {
@@ -263,16 +267,9 @@ add_shortcode( 'qi_support_notice', function () {
 } );
 
 add_shortcode( 'qi_dest_data', function () {
-	$data = json_decode( (string) file_get_contents( get_stylesheet_directory() . '/data/destinations.json' ), true );
-	if ( ! is_array( $data ) ) { $data = array( 'plans' => array(), 'countries' => array(), 'regions' => array() ); }
-	foreach ( array( 'countries', 'regions' ) as $k ) {
-		foreach ( $data[ $k ] as &$row ) { $row['imgUrl'] = qi_asset( 'dest/' . $row['img'] . '.jpg' ); }
-		unset( $row );
-	}
-	$data['popular'] = array( 'Japan', 'United States', 'Türkiye', 'Saudi Arabia', 'UAE', 'United Kingdom', 'France', 'Spain' );
-	$data['cart']    = home_url( '/cart/' );
-	$data['ids']     = get_option( 'qi_product_map', array() );
-	$data['start']   = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
-	$data['flags']   = qi_asset( 'flags/' );
+	$data = qi_catalog();
+	$data['cart']  = home_url( '/cart/' );
+	$data['start'] = isset( $_GET['q'] ) ? sanitize_text_field( wp_unslash( $_GET['q'] ) ) : '';
+	$data['flags'] = qi_asset( 'flags/' );
 	return '<script type="application/json" id="qi-dest-data">' . wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
 } );

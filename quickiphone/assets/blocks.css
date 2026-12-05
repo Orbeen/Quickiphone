@@ -1,0 +1,102 @@
+/* Block markup adjustments: the design (base.css) was written for hand-made HTML; these rules map it onto the
+   wrappers WordPress blocks add (figure, p, wp-block-buttons, navigation, details). */
+.wp-site-blocks{overflow-x:clip}
+.qi p:empty{display:none}
+.qi .wp-block-group.qi-wrap{max-width:1200px;margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px}
+.qi-header.wp-block-template-part{position:sticky;top:0;z-index:50}
+.admin-bar .qi-header.wp-block-template-part{top:32px}
+.qi-header .wp-block-group.qi-wrap{max-width:1280px}
+
+/* logo */
+.qi-logo figure{margin:0}
+.qi-logo img{width:auto!important}
+.qi-logo .sym img{height:44px!important}
+.qi-logo .word img{height:56px!important}
+.qi-footer .qi-logo .word img{height:64px!important}
+
+/* header navigation (core Navigation block) */
+.qi-header .qi-nav{font-weight:600;font-size:14px;margin-right:auto}
+.qi-header .qi-nav .wp-block-navigation__container{gap:28px}
+.qi-header .qi-nav a:hover{opacity:.6}
+.qi-header .qi-nav .wp-block-navigation__submenu-container{background:#fff!important;border:0!important;border-radius:16px;padding:12px!important;min-width:280px!important;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+.qi-header .qi-nav .wp-block-navigation__submenu-container a{display:block;padding:12px!important;border-radius:10px;font-weight:700}
+.qi-header .qi-nav .wp-block-navigation__submenu-container a:hover{background:var(--qi-yellow);opacity:1}
+.qi-header .qi-nav .wp-block-navigation-item__description{display:block;font-size:12px;color:var(--qi-muted);font-weight:400}
+.qi-header .qi-nav .qi-nav-acct{display:none}
+.qi-header .qi-nav .wp-block-navigation__responsive-container.is-menu-open{background:var(--qi-yellow)!important;padding:24px}
+.qi-header .qi-nav .is-menu-open .qi-nav-acct{display:flex}
+.qi-header .qi-nav .is-menu-open .wp-block-navigation__submenu-container{box-shadow:none;background:none!important;padding:0 0 0 12px!important}
+
+/* buttons: the block puts the classes on a wrapper; the look sits on the link */
+.wp-block-buttons{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.qi .wp-block-button__link{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.qi .is-style-qi-yellow .wp-block-button__link{background:var(--qi-yellow);color:var(--qi-ink)}
+.qi .is-style-qi-light .wp-block-button__link{background:#fff;color:var(--qi-ink)}
+.qi .is-style-qi-red .wp-block-button__link{background:var(--qi-red);color:#fff}
+.qi-footer .is-style-qi-yellow .wp-block-button__link{padding:10px 20px}
+
+/* text that was a <span>/<small> is now a paragraph */
+.qi p.qi-eyebrow,.qi p.qi-badge{display:inline-block}
+.qi p.qi-eyebrow{margin:0 0 16px}
+.qi p.qi-kicker{margin:0 0 12px}
+.qi p.qi-back{margin:0 0 18px}
+.qi-checks p,.qi-trust .qi-wrap p{margin:0}
+.qi-checks p::before{content:"✓";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--qi-ink);color:#fff;font-size:10px;margin-right:6px}
+.qi-esim-card p{margin:0}
+.qi-esim-card p.bar::after{content:"";display:block;height:100%;width:72%;background:var(--qi-yellow)}
+.qi-esim-card .bar{display:block!important}
+.qi-dcard p.n,.qi-pcard .ph p,.qi-why-grid p.ic{margin:0}
+
+/* cards that were whole links: the heading link stretches over the card */
+.qi-linkcard{position:relative}
+.qi-linkcard h1 a::after,.qi-linkcard h2 a::after,.qi-linkcard h3 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+
+/* FAQ: Details blocks */
+.qi-faq-item{background:#fff;border-radius:16px;margin:0 0 12px;overflow:hidden}
+.qi-faq-item summary{list-style:none;position:relative;padding:20px 56px 20px 24px;font:700 16px var(--qi-font);cursor:pointer;display:block}
+.qi-faq-item summary::-webkit-details-marker{display:none}
+.qi-faq-item summary::after{content:"+";font-weight:700;position:absolute;right:24px;top:50%;transform:translateY(-50%)}
+.qi-faq-item[open] summary::after{content:"−"}
+.qi-faq-item .a{display:block;margin:0;padding:0 24px 20px;color:var(--qi-muted)}
+.qi-faq-item summary .t{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5b6560;margin-bottom:4px}
+.qi-topics p.qi-topic{margin:0}
+.qi-topics p.qi-topic a{display:block;padding:10px 14px;border-radius:10px;font:600 14px var(--qi-font)}
+.qi-topics p.qi-topic a.on{background:var(--qi-yellow)}
+
+/* footer columns: link lists */
+.qi ul.qi-links{list-style:none;margin:0;padding:0}
+.qi-footer h4{font-family:var(--qi-font);font-weight:800}
+.qi-legal .qi-links{display:flex;gap:16px}
+.qi-legal p{margin:0}
+.qi-footer .qi-legal a{display:inline}
+
+/* match the live page */
+.wp-site-blocks>*{margin-block-start:0!important}
+.qi-main{background:#fff}
+.qi-header .qi-nav{margin:0 auto}
+.qi p.qi-eyebrow--yellow{color:var(--qi-ink)}
+.qi-slide p.qi-eyebrow{font-size:12px;margin:0 0 16px;max-width:none}
+.qi-esim-card p small{font-size:16px}
+.qi-revcard p.qi-stars{font-size:inherit;font-weight:400;margin:0}
+.qi-revcard p:has(>small),.qi-quote .q p:has(>small){font-size:16px;font-weight:400;line-height:1.5;margin:0}
+.qi-sub input{min-width:0}
+
+.qi p.qf-q{margin:0}
+.qi .wp-block-button:not([class*=is-style-qi]) .wp-block-button__link{background:var(--qi-ink);color:#fff}
+:where(.qi p.qi-tight){margin:0}
+.qi-compat-card h3{color:#fff}
+.qc-glass .tri small{display:block}
+.qc-card .plan .wp-block-buttons,.qc-card .plan .wp-block-button{width:100%}
+.qi .qc-card .plan .wp-block-button__link{width:100%;justify-content:center;background:var(--qi-yellow);color:#111}
+.qi .qc-card .plan.hot .wp-block-button__link{background:#111;color:#fff}
+/* WooCommerce's newer notice banners: same look as the classic notices */
+.qp-shop .wc-block-components-notice-banner{background:#FFF8D6;border:0;border-top:3px solid var(--qi-yellow);border-radius:12px;padding:16px 20px;color:#111;font-size:17px}
+.qp-shop .wc-block-components-notice-banner>svg{display:none}
+/* phones/tablets: the navigation block's own menu button replaces the old burger (base.css hides .qi-nav under 980px) */
+@media(max-width:980px){
+.qi-header .qi-nav{display:flex;position:static;padding:0;background:none;order:3;margin:0}
+.qi-header .qi-nav .wp-block-navigation__responsive-container-open{display:flex}
+.qi-header .qi-nav .wp-block-navigation__responsive-container:not(.is-menu-open){display:none}
+.qi-header .qi-nav .wp-block-navigation__responsive-container-open svg{width:28px;height:28px}
+}
+.qi-header .qi-nav .is-menu-open .wp-block-navigation__submenu-container a{flex-direction:column;align-items:flex-start;gap:2px}
