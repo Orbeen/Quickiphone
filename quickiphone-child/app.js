@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-// Currency: USD or GBP (1 GBP = 1.35 USD). The choice is a cookie so WooCommerce can read it too.
+// Currency: the list and rates come from wp-admin (window.QI_CUR). The choice is a cookie so WooCommerce can read it too.
 (function () {
   function cur() { var m = document.cookie.match(/(?:^|; )qi_cur=([a-z]{3})/); return m && window.QI_CUR && window.QI_CUR[m[1]] ? m[1] : 'usd'; }
   // Google Translate reorders "£3.33" to "3,33 £" in some languages, so prices are marked as not translatable.
@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var c = cur(), lab = document.querySelector('[data-qi-curlabel]'), btn = document.querySelector('[data-qi-curbtn]');
     if (lab) lab.textContent = c.toUpperCase();
     var flag = btn && btn.querySelector('img');
-    if (flag) flag.src = flag.getAttribute('data-flag-base') + window.QI_CUR[c].flag + '.svg';
+    if (flag) { flag.onerror = function () { flag.style.display = 'none'; }; if (window.QI_CUR[c].flag) flag.src = flag.getAttribute('data-flag-base') + window.QI_CUR[c].flag + '.svg'; else flag.style.display = 'none'; }
     [].forEach.call(document.querySelectorAll('[data-qi-cur]'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-qi-cur') === c);
       b.addEventListener('click', function () {

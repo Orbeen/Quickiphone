@@ -90,6 +90,7 @@
    "img": "usa",
    "net": "Primary networks: T-Mobile / AT&T · 4G/5G where available",
    "tag": "Big-city energy and iconic coast-to-coast adventures.",
+   "unlimited": [[1, 5.4], [3, 13.2], [5, 18.67], [7, 22.36], [10, 27.18], [15, 47.34], [30, 74.52]],
    "prices": [
     2.9,
     4.9,
