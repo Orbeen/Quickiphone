@@ -14,6 +14,7 @@ const media = JSON.parse(fs.readFileSync(path.join(ROOT, 'tmp-divi', 'media.json
 // columns also gets the theme's qi-grid--N); unclassed ones and text modules are dropped; a button becomes a qi-btn link
 function strip(s) {
   const attr = (a, k) => (a.match(new RegExp(k + '="([^"]*)"')) || [])[1], open = [];
+  s = s.replace(/\[\/et_pb_text\](?=\s*\[et_pb_text[\s\]])/g, '[/et_pb_text]<div class="qi-gap"></div>'); // Divi's space between two text modules
   s = s.replace(/\[(\/?)et_pb_(section|row|column|text|button)([^\]]*)\]/g, (m, close, t, a) => {
     if (t === 'button') return close ? '' : `<a class="qi-btn ${(attr(a, 'module_class') || '').replace('qi-btn-', 'qi-btn--')}" href="${attr(a, 'button_url')}">${attr(a, 'button_text')}</a>`;
     if (t === 'text') return '';

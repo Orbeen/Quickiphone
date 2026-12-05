@@ -39,13 +39,14 @@
 .qi p.qi-eyebrow,.qi p.qi-badge{display:inline-block}
 .qi p.qi-eyebrow{margin:0 0 16px}
 .qi p.qi-kicker{margin:0 0 12px}
-.qi p.qi-back{margin:0 0 18px}
+.qi p.qi-back{margin:0}
+.qi-main p.qi-back.qi-tight{padding-bottom:18px} /* the link was an inline-block: its margin did not collapse */
 .qi-checks p,.qi-trust .qi-wrap p{margin:0}
 .qi-checks p::before{content:"✓";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--qi-ink);color:#fff;font-size:10px;margin-right:6px}
 .qi-esim-card p{margin:0}
 .qi-esim-card p.bar::after{content:"";display:block;height:100%;width:72%;background:var(--qi-yellow)}
 .qi-esim-card .bar{display:block!important}
-.qi-dcard p.n,.qi-pcard .ph p,.qi-why-grid p.ic{margin:0}
+.qi-pcard .ph p,.qi-why-grid p.ic{margin:0}
 
 /* cards that were whole links: the heading link stretches over the card */
 .qi-linkcard{position:relative}
@@ -59,13 +60,13 @@
 .qi-faq-item[open] summary::after{content:"−"}
 .qi-faq-item .a{display:block;margin:0;padding:0 24px 20px;color:var(--qi-muted)}
 .qi-faq-item summary .t{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5b6560;margin-bottom:4px}
-.qi-topics p.qi-topic{margin:0}
+.qi-topics p.qi-topic{margin:0;padding:0}
 .qi-topics p.qi-topic a{display:block;padding:10px 14px;border-radius:10px;font:600 14px var(--qi-font)}
 .qi-topics p.qi-topic a.on{background:var(--qi-yellow)}
 
 /* footer columns: link lists */
 .qi ul.qi-links{list-style:none;margin:0;padding:0}
-.qi-footer h4{font-family:var(--qi-font);font-weight:800}
+.qi-footer h4{font-family:var(--qi-font)}
 .qi-legal .qi-links{display:flex;gap:16px}
 .qi-legal p{margin:0}
 .qi-footer .qi-legal a{display:inline}
@@ -78,13 +79,13 @@
 .qi-slide p.qi-eyebrow{font-size:12px;margin:0 0 16px;max-width:none}
 .qi-esim-card p small{font-size:16px}
 .qi-revcard p.qi-stars{font-size:inherit;font-weight:400;margin:0}
-.qi-revcard p:has(>small),.qi-quote .q p:has(>small){font-size:16px;font-weight:400;line-height:1.5;margin:0}
+.qi-revcard p:has(>small),.qi-quote .q p:has(>small){font-size:16px;margin:0}
 .qi-sub input{min-width:0}
 
 .qi p.qf-q{margin:0}
 .qi .wp-block-button:not([class*=is-style-qi]) .wp-block-button__link{background:var(--qi-ink);color:#fff}
 :where(.qi p.qi-tight){margin:0}
-.qi-compat-card h3{color:#fff}
+.qi-compat-card h3{color:#fff} /* was #111 on the dark card in the old design: unreadable */
 .qc-glass .tri small{display:block}
 .qc-card .plan .wp-block-buttons,.qc-card .plan .wp-block-button{width:100%}
 .qi .qc-card .plan .wp-block-button__link{width:100%;justify-content:center;background:var(--qi-yellow);color:#111}
@@ -101,11 +102,34 @@
 }
 .qi-header .qi-nav .is-menu-open .wp-block-navigation__submenu-container a{flex-direction:column;align-items:flex-start;gap:2px}
 /* match the old Divi design */
-.qi-section .qi-wrap + .qi-wrap{margin-top:36px} /* About: space above "Find your plan" */
-.qi .qp-body h2{margin-top:50px} /* Divi's paragraph padding kept sections further apart */
-.qi .qp-body h2:first-child{margin-top:0}
+/* Divi's base styles, which the site's CSS was designed on top of. Same weight as Divi's (element selectors, or none),
+   so every Quickiphone rule still wins over them */
+body.qi{font-weight:500}
+.qi-main{line-height:1.7em} /* em: children inherit the fixed 27.2px, as inside Divi text modules */
+:where(.qi-main,.qi-footer) :where(p,h1,h2,h3,h4,h5,h6,ul,ol,figure,blockquote){margin:0}
+:where(.qi-main,.qi-footer) small{font-size:100%}
+:where(.qi-main,.qi-footer) p{padding-bottom:1em}
+:where(.qi-main) :where(ul,ol){padding-bottom:23px}
+.qi p.qi-tight{padding-bottom:0} /* was a span/small/div, not a paragraph */
+:where(.qi-main,.qi-footer) p:where(:not(.has-background):not(.qi-tight):not(:has(~ p:not(.qi-tight)))){padding-bottom:0} /* Divi: last real paragraph */
+.qi p:is([class="qi-tight"],[class="qi-tight wp-block-paragraph"]):has(> *){display:contents;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit} /* a plain wrapper around what was a loose span/small: lay its children out as before */
+:where(.qi-main,.qi-footer) :is(h1,h2,h3,h4,h5,h6){padding-bottom:10px;line-height:1em;font-weight:500}
+.qi-gap{margin-top:2.75%} /* Divi's space between two text modules */
+@media(max-width:980px){.qi-gap{margin-top:30px}}
+.qi-section .qi-wrap + .qi-wrap{margin-top:36px}
+.qi-section:has(> .qi-wrap + .qi-wrap){padding-bottom:27px} /* About: the old section ended just under its button */ /* About: space above "Find your plan" */
 .qi .qp-body ul{list-style:none} /* indented lines, no bullets */
-.qp-toc .qi-links li{margin:6px 0}
+.qi-main .wp-block-button__link{line-height:inherit} /* Divi buttons */
+.qi-main .woocommerce .button{line-height:1.7em}
+.qs-form select{color:#4e4e4e}
+.woocommerce-cart .qp-shop,.qp-hero:has(+ .qi-section .qp-shop){line-height:1.5} /* shop pages were outside Divi text modules */
+.qs-side .dark p.line{font-size:inherit} /* was a div, not a paragraph */
+.qi-section:has(> .qp-shop){background:#FFF8D6} /* shop pages showed the cream page background */
+.qi .qi-wrap.qp-shop{padding:32px}
+.qi main .qp-shop>.woocommerce{max-width:none} /* WooCommerce caps it at 1000px in block themes */
+.qp-shop a.button{display:inline-block}
+.qp-shop .wc-block-components-notice-banner{margin:0 0 2em}
+.woocommerce-account .qp-shop>.woocommerce{width:80%;max-width:1080px;margin:0 auto;padding:81px 0} /* account sat in a Divi section + row */
 .qi-header .qi-nav .wp-block-navigation__submenu-icon svg{display:none}
 .qi-header .qi-nav .wp-block-navigation__submenu-icon::after{content:"\25BE";font-size:15px;line-height:1}
 @media(max-width:980px){ /* menu drops down under the header as a panel, like the old burger menu */
